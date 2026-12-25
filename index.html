@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>JARVIS CRM</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#19263d;--line:#293951;--text:#eef4ff;--muted:#9fb0c8;--accent:#5aa7ff;--green:#4bd2a0;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101c31);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px max(18px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-size:24px;font-weight:800;letter-spacing:3px}.sub{color:var(--muted);font-size:12px;letter-spacing:1px}
+main{max-width:1100px;margin:auto;padding:22px 18px 60px}.hero{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:26px;margin:0 0 5px}.muted{color:var(--muted)}button,.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--accent);color:#061326;font-weight:700;cursor:pointer;font-size:14px}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#512b39;color:#ffdce2}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line)}.tabs button.active{background:var(--panel2);color:var(--text);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat,.panel,.client{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.stat b{display:block;font-size:26px;margin-top:6px}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.panel h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d1728;color:var(--text);font:inherit}textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.client{margin-bottom:10px}.clienttop{display:flex;justify-content:space-between;gap:10px}.client strong{font-size:16px}.tag{font-size:11px;padding:5px 8px;border-radius:20px;background:#263852;color:#bcd9ff;white-space:nowrap}.details{color:var(--muted);font-size:13px;line-height:1.6;margin-top:8px}
+.voice{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mic{background:var(--green);color:#05251c}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.hidden{display:none!important}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}header{padding:18px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">JARVIS</div><div class="sub">PERSONAL SERVICE CRM</div></div><button class="secondary" id="voiceTop">🎙 Голос</button></header>
+<main>
+<div class="hero"><div><h1>Панель управления</h1><div class="muted">Клиенты, заявки и расписание в одном месте</div></div><button id="newBtn">＋ Новая заявка</button></div>
+<section class="grid">
+<div class="stat"><span class="muted">Всего клиентов</span><b id="total">0</b></div>
+<div class="stat"><span class="muted">Новые заявки</span><b id="newCount">0</b></div>
+<div class="stat"><span class="muted">Назначены визиты</span><b id="scheduled">0</b></div>
+<div class="stat"><span class="muted">Выполнено</span><b id="done">0</b></div>
+</section>
+<nav class="tabs"><button class="active" data-tab="all">Все заявки</button><button data-tab="today">Сегодня</button><button data-tab="schedule">Расписание</button></nav>
+<section class="layout">
+<div class="panel" id="formPanel">
+<h2 id="formTitle">Новая заявка</h2>
+<form id="clientForm">
+<input type="hidden" id="editId">
+<label>Имя клиента</label><input id="name" required placeholder="Например, Алексей">
+<div class="row"><div><label>Телефон</label><input id="phone" placeholder="+998 ..."></div><div><label>Район</label><input id="district" placeholder="Чиланзар"></div></div>
+<label>Адрес</label><input id="address" placeholder="Улица, дом, ориентир">
+<div class="row"><div><label>Тип техники</label><select id="equipment"><option>Кондиционер</option><option>Стиральная машина</option><option>Холодильник</option><option>Чиллер</option><option>Другая техника</option></select></div><div><label>Статус</label><select id="status"><option>Новая заявка</option><option>Назначен визит</option><option>В работе</option><option>Выполнено</option><option>Отменено</option></select></div></div>
+<div class="row"><div><label>Дата визита</label><input type="date" id="date"></div><div><label>Время визита</label><input type="time" id="time"></div></div>
+<label>Комментарий</label><textarea id="note" placeholder="Неисправность, детали заказа..."></textarea>
+<div class="actions"><button type="submit">Сохранить заявку</button><button type="button" class="secondary" id="clearBtn">Очистить</button></div>
+</form>
+</div>
+<div>
+<div class="panel" style="margin-bottom:14px"><h2>Голосовой помощник</h2><div class="voice"><button class="mic" id="micBtn">🎙 Начать говорить</button><button class="secondary" id="speakBtn">🔊 Проверить голос</button></div><p class="hint" id="voiceStatus">Нажмите на микрофон и скажите, например: «Добавь клиента Иван, телефон плюс девять девять восемь..., район Чиланзар, кондиционер, визит завтра в десять».</p></div>
+<div class="panel"><h2>Список заявок</h2><div id="list"></div></div>
+</div>
+</section>
+<footer>JARVIS — стартовая версия. Данные пока хранятся на этом устройстве в браузере.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), key='jarvis_clients_v1';
+let clients=JSON.parse(localStorage.getItem(key)||'[]'), currentTab='all';
+const fields=['name','phone','district','address','equipment','status','date','time','note'];
+function save(){localStorage.setItem(key,JSON.stringify(clients));render()}
+function reset(){ $('clientForm').reset();$('editId').value='';$('formTitle').textContent='Новая заявка';}
+function render(){
+ $('total').textContent=clients.length;
+ $('newCount').textContent=clients.filter(x=>x.status==='Новая заявка').length;
+ $('scheduled').textContent=clients.filter(x=>x.status==='Назначен визит').length;
+ $('done').textContent=clients.filter(x=>x.status==='Выполнено').length;
+ let arr=[...clients].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'').localeCompare(b.time||''));
+ if(currentTab==='today'){let d=new Date().toISOString().slice(0,10);arr=arr.filter(x=>x.date===d)}
+ if(currentTab==='schedule')arr=arr.filter(x=>x.date);
+ $('list').innerHTML=arr.length?'':'<div class="empty">Заявок пока нет. Добавьте первую заявку.</div>';
+ arr.forEach(c=>{let el=document.createElement('div');el.className='client';
+ let title=document.createElement('div');title.className='clienttop';
+ let name=document.createElement('strong');name.textContent=c.name;
+ let tag=document.createElement('span');tag.className='tag';tag.textContent=c.status;
+ title.append(name,tag);
+ let details=document.createElement('div');details.className='details';
+ details.textContent=[c.phone,c.equipment,c.district,c.address,[c.date,c.time].filter(Boolean).join(' '),c.note].filter(Boolean).join(' · ');
+ let actions=document.createElement('div');actions.className='actions';
+ let edit=document.createElement('button');edit.className='secondary';edit.textContent='Изменить';edit.onclick=()=>load(c.id);
+ let del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=()=>{if(confirm('Удалить заявку?')){clients=clients.filter(x=>x.id!==c.id);save()}};
+ actions.append(edit,del);el.append(title,details,actions);$('list').append(el);
+ });
+}
+function load(id){let c=clients.find(x=>x.id===id);if(!c)return;fields.forEach(f=>$(f).value=c[f]||'');$('editId').value=id;$('formTitle').textContent='Изменить заявку';window.scrollTo({top:0,behavior:'smooth'})}
+$('clientForm').onsubmit=e=>{e.preventDefault();let id=$('editId').value||String(Date.now());let obj={id};fields.forEach(f=>obj[f]=$(f).value.trim());let i=clients.findIndex(x=>x.id===id);if(i<0)clients.unshift(obj);else clients[i]=obj;save();reset();say('Заявка сохранена')};
+$('clearBtn').onclick=reset;$('newBtn').onclick=()=>{reset();$('name').focus()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentTab=b.dataset.tab;render()});
+function say(t){if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';speechSynthesis.speak(u)}}
+function parseVoice(t){
+ const low=t.toLowerCase();
+ let get=(re)=>{let m=t.match(re);return m?m[1].trim():''};
+ let name=get(/(?:клиент(?:а)?|имя)\s+([А-ЯЁA-Z][а-яёa-z-]+)/i);
+ let phone=get(/(?:телефон|номер)\s*([+\d][\d\s()-]{6,})/i);
+ let district=get(/район\s+([а-яёa-z-]+)/i);
+ let address=get(/адрес\s+(.+?)(?= район| телефон| кондиционер| стиральная| чиллер| визит|$)/i);
+ let equipment=low.includes('стираль')?'Стиральная машина':low.includes('чиллер')?'Чиллер':low.includes('холодиль')?'Холодильник':low.includes('кондиционер')?'Кондиционер':'';
+ let time=get(/(?:в|на)\s*(\d{1,2}[:.]\d{2}|\d{1,2}\s*час)/i).replace('час',':00').replace('.',':');
+ let date='';let d=new Date();if(low.includes('завтра')){d.setDate(d.getDate()+1);date=d.toISOString().slice(0,10)}else if(low.includes('сегодня'))date=d.toISOString().slice(0,10);
+ if(name)$('name').value=name;if(phone)$('phone').value=phone;if(district)$('district').value=district;if(address)$('address').value=address;if(equipment)$('equipment').value=equipment;if(date)$('date').value=date;if(time)$('time').value=time;
+ $('status').value=date?'Назначен визит':'Новая заявка';
+ $('voiceStatus').textContent='Распознано: '+t+' — проверьте поля и нажмите «Сохранить заявку».';
+}
+let rec=null;
+function startVoice(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('voiceStatus').textContent='Распознавание речи не поддерживается этим браузером. Попробуйте Chrome на компьютере или голосовой ввод клавиатуры iPhone.';return}
+ rec=new SR();rec.lang='ru-RU';rec.interimResults=false;rec.maxAlternatives=1;
+ $('voiceStatus').textContent='Слушаю...';rec.onresult=e=>parseVoice(e.results[0][0].transcript);rec.onerror=e=>$('voiceStatus').textContent='Ошибка микрофона: '+e.error;rec.onend=()=>{};rec.start()}
+$('micBtn').onclick=startVoice;$('voiceTop').onclick=startVoice;$('speakBtn').onclick=()=>say('Здравствуйте. Я Джарвис. Готов принимать заявки.');
+// Reminder checks while app is open; system notifications require permission and browser support.
+async function requestNotify(){if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}}
+requestNotify();
+setInterval(()=>{let now=Date.now();clients.forEach(c=>{if(!c.date||!c.time||c.status==='Выполнено'||c.status==='Отменено')return;let when=new Date(c.date+'T'+c.time).getTime(),diff=when-now;if(diff>0&&diff<=3600000&&diff>3540000&&!sessionStorage.getItem('rem_'+c.id)){sessionStorage.setItem('rem_'+c.id,'1');let msg='Через час визит: '+c.name+' — '+c.equipment;if('Notification'in window&&Notification.permission==='granted')new Notification('JARVIS: напоминание',{body:msg});say(msg)}})},60000);
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
